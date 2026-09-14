@@ -14,6 +14,7 @@ A Pretium agent is a payment identity tied to a partner account. After registrat
 
 - Spend **fiat balance** from the partner wallet (per currency)
 - Spend **stablecoin balance** on-chain (USDT/USDC on Celo, Base, BNB, Polygon, Arbitrum, Avalanche, Solana, or Stellar)
+- Earn **Aave V3 APY** on idle USDC/USDT (Celo, Base, BNB, Polygon, Arbitrum, Avalanche)
 - Execute payouts within **spend policy** limits without manual approval
 - Query balances and track payout status
 
@@ -29,6 +30,7 @@ Each partner registers **one agent**, identified by `agent_id` (format: `AG_XXXX
 | Policies | Set per-tx, daily, and monthly spend limits |
 | Fiat payouts | Send KES/UGX/NGN to mobile, paybill, till, or bank |
 | Stablecoin | Send USDT/USDC to any wallet address |
+| Earn | Supply idle USDC/USDT to Aave V3 and withdraw later |
 | Balances | Check fiat, stablecoin, or native token balance |
 | Status | Poll fiat payout progress by `reference` |
 | Validation | Verify phone numbers and bank accounts before paying |
@@ -75,6 +77,16 @@ Each partner registers **one agent**, identified by `agent_id` (format: `AG_XXXX
 | `agent_create_fiat_order` | Fiat payout from agent balance |
 | `get_agent_fiat_order_status` | Status of an agent fiat payout |
 | `agent_create_stablecoin_order` | Send USDT/USDC to a blockchain address |
+
+### Earn (Aave V3)
+
+| Tool | Description |
+|---|---|
+| `get_available_apys` | Top Aave V3 supply APYs for supported USDC/USDT markets |
+| `get_agent_apys` | Agent earn positions (`all=true` includes closed/failed) |
+| `get_agent_apy` | Live position details, on-chain supplied amount, projected earnings |
+| `agent_supply_apy` | Supply USDC/USDT from the agent wallet into Aave |
+| `agent_withdraw_apy` | Withdraw a partial amount or `all=true` to close the position |
 
 ---
 
@@ -174,6 +186,29 @@ agent_create_stablecoin_order(agent_id, address, amount, network, asset_code?)
 
 Returns `transaction_hash` on success.
 
+### Earn APY on Aave V3
+
+Supply idle USDC/USDT from an ERC-20 agent wallet into Aave V3. Solana and Stellar agents cannot earn.
+
+```
+get_available_apys()
+agent_supply_apy(agent_id, chain, token, amount)   → apy_id
+get_agent_apys(agent_id)
+get_agent_apy(agent_id, apy_id)
+agent_withdraw_apy(agent_id, apy_id, amount?)      // or all=true
+```
+
+| Network | Assets |
+|---|---|
+| Celo | USDC, USDT |
+| BNB | USDC, USDT |
+| Base | USDC only |
+| Polygon | USDC, USDT |
+| Arbitrum | USDC, USDT |
+| Avalanche | USDC, USDT |
+
+Save `id` (`apy_id`) from supply / list responses for withdraw and view.
+
 ### Off-ramp order (crypto → fiat)
 
 Use when settlement is on-chain, not from agent balance.
@@ -211,6 +246,8 @@ Fiat payouts also require sufficient wallet balance. Stablecoin transfers may pr
 | Check UGX balance | `get_agent_balance` (fiat) |
 | Send 5000 UGX to phone | `validate_phone_number` → `agent_create_fiat_order` |
 | Send 5 USDT on Celo | `agent_create_stablecoin_order` |
+| Earn APY on idle USDC | `get_available_apys` → `agent_supply_apy` |
+| Withdraw from Aave | `agent_withdraw_apy` |
 | Payout status | `get_agent_fiat_order_status` |
 | Set spend limit | `create_agent_spend_policy` |
 | Crypto-to-fiat payment | `create_order` → on-chain pay → `confirm_order` |
@@ -239,4 +276,5 @@ Errors use `code: 400` with a `message` (e.g. insufficient balance, spend limit 
 | Agent registration | `agent_id` |
 | Agent fiat payout | `reference` |
 | Stablecoin transfer | `transaction_hash` |
+| Aave earn | `apy_id` (`id` on the position) |
 | Off-ramp order | `internal_reference_id` |

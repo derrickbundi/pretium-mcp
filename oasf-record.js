@@ -43,7 +43,7 @@ export function getOasfRecord({ baseUrl, repoUrl = DEFAULT_REPO } = {}) {
   return {
     name: "Pretium MCP",
     description:
-      "MCP server for Pretium — pay with stablecoins and send fiat across 7+ African markets via M-Pesa, MTN, Airtel Money, paybills, till numbers, and bank transfers. Exposes 13 MCP tools for agent registration, spend policies, fiat payouts, stablecoin transfers, off-ramp orders, FX rates, and recipient validation.",
+      "MCP server for Pretium — pay with stablecoins and send fiat across 7+ African markets via M-Pesa, MTN, Airtel Money, paybills, till numbers, and bank transfers. Exposes 18 MCP tools for agent registration, spend policies, fiat payouts, stablecoin transfers, Aave V3 earn, off-ramp orders, FX rates, and recipient validation.",
     version: OASF_RECORD_VERSION,
     schema_version: OASF_SCHEMA_VERSION,
     authors: ["Pretium <hello@pretium.africa>"],
@@ -92,6 +92,11 @@ export function getOasfRecord({ baseUrl, repoUrl = DEFAULT_REPO } = {}) {
             "agent_create_stablecoin_order",
             "agent_create_fiat_order",
             "get_agent_fiat_order_status",
+            "get_available_apys",
+            "get_agent_apys",
+            "get_agent_apy",
+            "agent_supply_apy",
+            "agent_withdraw_apy",
           ],
         },
       },

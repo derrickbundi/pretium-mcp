@@ -25,6 +25,13 @@ import {
   registerAgentCreateFiatOrderTool,
   registerAgentFiatOrderStatusTool
 } from "./tools/agent.js";
+import {
+  registerAvailableApysTool,
+  registerGetAgentApysTool,
+  registerGetAgentApyTool,
+  registerAgentSupplyApyTool,
+  registerAgentWithdrawApyTool
+} from "./tools/earn.js";
 import { getAgentCard } from "./agent-card.js";
 import { getOasfRecord } from "./oasf-record.js";
 
@@ -55,6 +62,11 @@ function createServer() {
   registerAgentCreateStablecoinOrderTool(server, api);
   registerAgentCreateFiatOrderTool(server, api);
   registerAgentFiatOrderStatusTool(server, api);
+  registerAvailableApysTool(server, api);
+  registerGetAgentApysTool(server, api);
+  registerGetAgentApyTool(server, api);
+  registerAgentSupplyApyTool(server, api);
+  registerAgentWithdrawApyTool(server, api);
 
   return server;
 }

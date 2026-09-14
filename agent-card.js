@@ -64,6 +64,20 @@ export function getAgentCard(baseUrl) {
         outputModes: ["application/json"],
       },
       {
+        id: "agent-earn-apy",
+        name: "Agent Earn APY",
+        description:
+          "Supply idle USDC or USDT from an agent wallet into Aave V3 and withdraw later. Supported on Celo, Base, BNB, Polygon, Arbitrum, and Avalanche.",
+        tags: ["earn", "apy", "aave", "usdc", "usdt", "celo", "base", "defi"],
+        examples: [
+          "What Aave APYs can my agent earn on USDC?",
+          "Supply 100 USDC on Celo to Aave from my agent wallet",
+          "Withdraw my agent Aave position back to the wallet",
+        ],
+        inputModes: ["application/json", "text/plain"],
+        outputModes: ["application/json"],
+      },
+      {
         id: "stablecoin-offramp",
         name: "Stablecoin Off-Ramp",
         description:

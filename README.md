@@ -9,6 +9,7 @@ Model Context Protocol (MCP) server for [Pretium](https://pretium.africa) — pa
 - Register and configure **Pretium agents** with spend policies
 - Send **fiat payouts** via M-Pesa, MTN, Airtel Money, paybill, buy goods, and bank transfer
 - Transfer **USDT/USDC** on Celo, Base, BNB, Polygon, Arbitrum, Avalanche, Solana, or Stellar
+- Earn **Aave V3 APY** on idle USDC/USDT (Celo, Base, BNB, Polygon, Arbitrum, Avalanche)
 - Run **off-ramp orders** (stablecoin settlement → fiat disbursement)
 - Validate recipients, check balances, poll payout status, and fetch FX rates
 
@@ -46,7 +47,7 @@ Published for discovery on [cursor.directory](https://cursor.directory). To inst
 }
 ```
 
-4. Restart Cursor — 13 tools should appear under **pretium-mcp**
+4. Restart Cursor — 18 tools should appear under **pretium-mcp**
 
 Or submit `https://github.com/derrickbundi/pretium-mcp` at [cursor.directory/plugins/new](https://cursor.directory/plugins/new) for one-click discovery.
 
@@ -88,7 +89,7 @@ The server listens on `PORT` (default `3000`).
 
 ## Transports
 
-This server exposes two MCP transports on the same host. Both serve the same 13 tools — pick the one your client supports.
+This server exposes two MCP transports on the same host. Both serve the same 18 tools — pick the one your client supports.
 
 ### Streamable HTTP
 
@@ -146,13 +147,14 @@ Use for MCP clients that only support the **SSE transport**.
 
 ## Tools
 
-13 tools are registered across three modules:
+18 tools are registered across four modules:
 
 | Module | Tools |
 |---|---|
 | **Rates** | `get_exchange_rates` |
 | **Transactions** | `create_order`, `confirm_order`, `get_order_status`, `validate_bank_account`, `validate_phone_number` |
 | **Agent** | `register_agent`, `create_agent_spend_policy`, `get_agent`, `get_agent_balance`, `agent_create_fiat_order`, `get_agent_fiat_order_status`, `agent_create_stablecoin_order` |
+| **Earn** | `get_available_apys`, `get_agent_apys`, `get_agent_apy`, `agent_supply_apy`, `agent_withdraw_apy` |
 
 For full workflows, field requirements, and currency restrictions, see **[skills.md](./skills.md)**.
 
@@ -162,6 +164,12 @@ For full workflows, field requirements, and currency restrictions, see **[skills
 
 ```
 register_agent → create_agent_spend_policy → agent_create_fiat_order → get_agent_fiat_order_status
+```
+
+**Earn APY on Aave:**
+
+```
+get_available_apys → agent_supply_apy → get_agent_apys → agent_withdraw_apy
 ```
 
 **Off-ramp (crypto → fiat):**
@@ -176,8 +184,8 @@ This server exposes three machine-readable discovery endpoints:
 
 | Protocol | URL | Purpose |
 |----------|-----|---------|
-| **MCP** | `POST /mcp` | 13 callable payment tools |
-| **A2A** | `GET /.well-known/agent-card.json` | Agent card with 8 skills |
+| **MCP** | `POST /mcp` | 18 callable payment tools |
+| **A2A** | `GET /.well-known/agent-card.json` | Agent card with 9 skills |
 | **OASF** | `GET /.well-known/oasf-record.json` | [Open Agentic Schema Framework](https://github.com/agntcy/oasf) record |
 
 Static copy for GitHub indexing: [`oasf-record.json`](./oasf-record.json)
@@ -201,7 +209,8 @@ pretium-mcp/
 ├── tools/
 │   ├── rates.js              # FX rate tools
 │   ├── transactions.js       # Orders, validation, status
-│   └── agent.js              # Agent lifecycle and payouts
+│   ├── agent.js              # Agent lifecycle and payouts
+│   └── earn.js               # Aave V3 supply / withdraw
 ├── skills/
 │   └── pretium-payments/
 │       └── SKILL.md          # Agent skill (auto-detected by cursor.directory)
@@ -222,7 +231,7 @@ Do not expose this server publicly without authentication — it uses your partn
 
 All tools call the Pretium payment API using `PRETIUM_API_BASE_URL` and authenticate with `PRETIUM_API_KEY` via the `x-api-key` header.
 
-Agent endpoints are under `/agent/*`; standard payment endpoints include `/create-order`, `/confirm-order`, `/order-status`, and `/rates`.
+Agent endpoints are under `/agent/*`; earn endpoints are under `/earn/*`; standard payment endpoints include `/create-order`, `/confirm-order`, `/order-status`, and `/rates`.
 
 ## License
 

@@ -21,6 +21,12 @@ Use the Pretium MCP server to let AI agents pay with stablecoins and send fiat a
 register_agent → create_agent_spend_policy → agent_create_fiat_order → get_agent_fiat_order_status
 ```
 
+**Earn APY on Aave:**
+
+```
+get_available_apys → agent_supply_apy → get_agent_apys → agent_withdraw_apy
+```
+
 **Off-ramp (stablecoin → fiat):**
 
 ```
@@ -34,6 +40,7 @@ create_order → on-chain payment → confirm_order → get_order_status
 | Rates | `get_exchange_rates` |
 | Transactions | `create_order`, `confirm_order`, `get_order_status`, `validate_bank_account`, `validate_phone_number` |
 | Agent | `register_agent`, `create_agent_spend_policy`, `get_agent`, `get_agent_balance`, `agent_create_fiat_order`, `get_agent_fiat_order_status`, `agent_create_stablecoin_order` |
+| Earn | `get_available_apys`, `get_agent_apys`, `get_agent_apy`, `agent_supply_apy`, `agent_withdraw_apy` |
 
 ## Payment rails
 
